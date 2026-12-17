@@ -9,4 +9,6 @@ process.env.TZ = 'Asia/Tokyo'
 // テストどうしでデータが残らないようにする
 afterEach(async () => {
   await Promise.all(db.tables.map((table) => table.clear()))
+  // 画面が残す下書き（localStorage）も消す
+  localStorage.clear()
 })

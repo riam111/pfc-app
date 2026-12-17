@@ -1,9 +1,9 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { db } from '../db/db'
 import { addCustomFood } from '../db/customFoods'
-import { deleteRecipe, saveRecipe } from '../db/recipes'
+import { deleteRecipe, saveRecipe, setFavorite } from '../db/recipes'
 import RecipeEditor from './RecipeEditor'
 
 function Path() {
@@ -135,4 +135,80 @@ it('says the recipe is not found when opening or saving a deleted one', async ()
   await userEvent.click(save())
   expect(await screen.findByText(/見つかりません/)).toBeInTheDocument()
   expect(await db.recipes.count()).toBe(0)
+})
+
+describe('keeps unsaved input as a draft', () => {
+  // 下のタブで別の画面へ行き、戻ってくることを、画面を外して開き直すことで再現する
+  function reopen(path: string) {
+    cleanup()
+    open(path)
+  }
+
+  it('restores a new recipe after leaving the page, and clears it on save', async () => {
+    open()
+    await userEvent.type(screen.getByRole('textbox', { name: '料理名' }), '作りかけ')
+    await addIngredient('テスト鶏')
+    await userEvent.type(amounts()[0], '150')
+    await userEvent.type(screen.getByRole('textbox', { name: 'メモ' }), '下味')
+    reopen('/recipes/new')
+    expect(screen.getByRole('textbox', { name: '料理名' })).toHaveValue('作りかけ')
+    expect(amounts()[0]).toHaveValue('150')
+    expect(screen.getByRole('textbox', { name: 'メモ' })).toHaveValue('下味')
+    expect(screen.getByRole('status')).toHaveTextContent('保存していない入力')
+    await userEvent.click(save())
+    await screen.findByTestId('path')
+    reopen('/recipes/new')
+    expect(screen.getByRole('textbox', { name: '料理名' })).toHaveValue('')
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('discards the draft on request', async () => {
+    open()
+    await userEvent.type(screen.getByRole('textbox', { name: '料理名' }), '作りかけ')
+    reopen('/recipes/new')
+    await userEvent.click(screen.getByRole('button', { name: '入力を消す' }))
+    expect(screen.getByRole('textbox', { name: '料理名' })).toHaveValue('')
+    expect(screen.getByRole('textbox', { name: '何人前' })).toHaveValue('1')
+    reopen('/recipes/new')
+    expect(screen.getByRole('textbox', { name: '料理名' })).toHaveValue('')
+  })
+
+  it('does not keep a draft when nothing was changed', async () => {
+    open()
+    reopen('/recipes/new')
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('restores an edit draft but keeps the favorite from the database', async () => {
+    const id = await saveRecipe(db, { name: '蒸し鶏', servings: 2, memo: '', favorite: false, ingredients: [{ food: chicken, amount: 200 }] })
+    open(`/recipes/${id}/edit`)
+    await userEvent.type(await screen.findByRole('textbox', { name: '料理名' }), '改')
+    // 編集の途中で、詳細の画面からお気に入りにした
+    await setFavorite(db, id, true)
+    reopen(`/recipes/${id}/edit`)
+    expect(await screen.findByDisplayValue('蒸し鶏改')).toBeInTheDocument()
+    await userEvent.click(save())
+    await screen.findByTestId('path')
+    expect(await db.recipes.toArray()).toMatchObject([{ id, name: '蒸し鶏改', favorite: true }])
+  })
+
+  it('drops an edit draft when the recipe was saved again elsewhere', async () => {
+    const id = await saveRecipe(db, { name: '蒸し鶏', servings: 2, memo: '', favorite: false, ingredients: [] })
+    open(`/recipes/${id}/edit`)
+    await userEvent.type(await screen.findByRole('textbox', { name: '料理名' }), '改')
+    await new Promise((resolve) => setTimeout(resolve, 5))
+    await saveRecipe(db, { id, name: '別の名前', servings: 2, memo: '', favorite: false, ingredients: [] })
+    reopen(`/recipes/${id}/edit`)
+    expect(await screen.findByDisplayValue('別の名前')).toBeInTheDocument()
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('ignores a broken draft', async () => {
+    localStorage.setItem('pfc-app:recipe-draft:new', '{"name": 1')
+    open()
+    expect(screen.getByRole('textbox', { name: '料理名' })).toHaveValue('')
+    localStorage.setItem('pfc-app:recipe-draft:new', JSON.stringify({ name: 'x', servings: '1', memo: '', rows: [{ food: { name: 'a' }, amount: '1' }] }))
+    reopen('/recipes/new')
+    expect(screen.getByRole('textbox', { name: '料理名' })).toHaveValue('')
+  })
 })

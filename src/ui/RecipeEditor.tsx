@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { listCustomFoods } from '../db/customFoods'
 import { db } from '../db/db'
 import { getRecipe, saveRecipe } from '../db/recipes'
+import type { Recipe } from '../db/types'
 import { computeRecipe } from '../domain/nutrition'
 import { buildCandidates } from '../domain/search'
 import type { FoodRef } from '../domain/types'
@@ -11,8 +12,33 @@ import FoodName from './FoodName'
 import FoodSearch from './FoodSearch'
 import NutritionSummary from './NutritionSummary'
 import { isAmount, isPositive, parseNumber } from './parseNumber'
+import { clearDraft, loadDraft, saveDraft, type RecipeDraft } from './recipeDraft'
 
 type Row = { row: number; food: FoodRef; amount: string }
+/** 入力欄の値。下書きと保存済みの値を比べるのにも使う。 */
+type Values = Omit<RecipeDraft, 'baseUpdatedAt'>
+
+const EMPTY: Values = { name: '', servings: '1', rows: [], memo: '' }
+
+let nextRow = 0
+const toRows = (rows: Values['rows']): Row[] => rows.map((r) => ({ row: nextRow++, food: r.food, amount: r.amount }))
+const valuesText = (v: Values) =>
+  JSON.stringify([v.name, v.servings, v.memo, v.rows.map((r) => [r.food, r.amount])])
+
+const recipeValues = (recipe: Recipe): Values => ({
+  name: recipe.name,
+  servings: String(recipe.servings),
+  rows: recipe.ingredients.map((i) => ({ food: i.food, amount: String(i.amount) })),
+  memo: recipe.memo,
+})
+
+/** 保存済みの値（新規なら空）と下書きから、最初に出す値を決める。別の保存で古くなった下書きは捨てる。 */
+function startFrom(id: number | undefined, saved: Values, updatedAt?: number) {
+  const draft = loadDraft(id)
+  if (draft && draft.baseUpdatedAt === updatedAt) return { values: draft, restored: true }
+  if (draft) clearDraft(id)
+  return { values: saved, restored: false }
+}
 
 const NOT_FOUND = 'このレシピは見つかりません。削除された可能性があります。'
 
@@ -35,29 +61,54 @@ function ResultError({ title, message }: { title: string; message: string }) {
 
 function Editor({ id }: { id?: number }) {
   const navigate = useNavigate()
+  // 新規は下書きをすぐに読む。編集は保存済みのレシピを読んでから（下の useEffect）
+  const [start] = useState(() => (id === undefined ? startFrom(undefined, EMPTY) : undefined))
   const [status, setStatus] = useState<'loading' | 'ready' | 'missing'>(id === undefined ? 'ready' : 'loading')
-  const [name, setName] = useState('')
-  const [servings, setServings] = useState('1')
-  const [rows, setRows] = useState<Row[]>([])
-  const [memo, setMemo] = useState('')
+  const [name, setName] = useState(start?.values.name ?? '')
+  const [servings, setServings] = useState(start?.values.servings ?? '1')
+  const [rows, setRows] = useState<Row[]>(() => toRows(start?.values.rows ?? []))
+  const [memo, setMemo] = useState(start?.values.memo ?? '')
   const [favorite, setFavorite] = useState(false)
   const [adding, setAdding] = useState<'search' | 'custom'>()
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
-  const nextRow = useRef(0)
+  // 下書きを戻したことを知らせる
+  const [restored, setRestored] = useState(start?.restored ?? false)
+  // 下書きと比べる保存済みの値
+  const [base, setBase] = useState<{ values: Values; updatedAt?: number }>({ values: EMPTY })
+
+  function fill(values: Values) {
+    setName(values.name)
+    setServings(values.servings)
+    setRows(toRows(values.rows))
+    setMemo(values.memo)
+  }
 
   useEffect(() => {
     if (id === undefined) return
     void (Number.isInteger(id) ? getRecipe(db, id) : Promise.resolve(undefined)).then((recipe) => {
-      if (!recipe) return setStatus('missing')
-      setName(recipe.name)
-      setServings(String(recipe.servings))
-      setRows(recipe.ingredients.map((i) => ({ row: nextRow.current++, food: i.food, amount: String(i.amount) })))
-      setMemo(recipe.memo)
+      if (!recipe) {
+        clearDraft(id)
+        return setStatus('missing')
+      }
+      const saved = recipeValues(recipe)
+      const begin = startFrom(id, saved, recipe.updatedAt)
+      setBase({ values: saved, updatedAt: recipe.updatedAt })
+      fill(begin.values)
+      setRestored(begin.restored)
+      // お気に入りは詳細の画面でも切り替えられるので、下書きではなく保存済みの値を使う
       setFavorite(recipe.favorite)
       setStatus('ready')
     })
   }, [id])
+
+  // 入力が保存済みの値と違う間だけ、下書きを残す（下のタブで移っても、アプリが閉じられても消えない）
+  useEffect(() => {
+    if (status !== 'ready') return
+    const values: Values = { name, servings, memo, rows: rows.map((r) => ({ food: r.food, amount: r.amount })) }
+    if (valuesText(values) === valuesText(base.values)) clearDraft(id)
+    else saveDraft(id, { ...values, baseUpdatedAt: base.updatedAt })
+  }, [status, id, name, servings, rows, memo, base])
 
   if (status === 'loading') return <p className="hint">読み込み中…</p>
   if (status === 'missing') return <p className="error">{NOT_FOUND}</p>
@@ -71,7 +122,7 @@ function Editor({ id }: { id?: number }) {
   const amountError = '材料の量を0以上の数で入れてください。'
 
   function addFood(food: FoodRef) {
-    setRows((current) => [...current, { row: nextRow.current++, food, amount: '' }])
+    setRows((current) => [...current, ...toRows([{ food, amount: '' }])])
     setAdding(undefined)
   }
 
@@ -85,6 +136,7 @@ function Editor({ id }: { id?: number }) {
     setError('')
     try {
       const savedId = await saveRecipe(db, { id, name: name.trim(), servings: servingsNumber, ingredients, memo, favorite })
+      clearDraft(id)
       navigate(`/recipes/${savedId}`, { replace: true })
     } catch {
       const gone = id !== undefined && !(await getRecipe(db, id))
@@ -93,9 +145,23 @@ function Editor({ id }: { id?: number }) {
     }
   }
 
+  function discard() {
+    clearDraft(id)
+    fill(base.values)
+    setRestored(false)
+  }
+
   return (
     <>
       <h1>{id === undefined ? '新しいレシピ' : 'レシピを編集'}</h1>
+      {restored && (
+        <div className="row notice" role="status">
+          <p className="grow">保存していない入力を戻しました。</p>
+          <button type="button" className="quiet" onClick={discard}>
+            入力を消す
+          </button>
+        </div>
+      )}
       <div className="row">
         <label className="field grow">
           料理名

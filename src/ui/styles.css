@@ -190,3 +190,7 @@ button.quiet.danger { border-color: transparent; }
   .list > li.ingredient { flex-wrap: wrap; justify-content: flex-end; padding-bottom: 8px; }
   .ingredient .item { flex-basis: 100%; }
 }
+
+/* 下書きを戻したお知らせ */
+.notice { background: var(--surface); border-radius: 10px; padding: 0 0 0 12px; margin-bottom: 4px; }
+.notice p { margin: 0; font-size: 0.875rem; }
