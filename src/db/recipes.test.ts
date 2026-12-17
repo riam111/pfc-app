@@ -1,3 +1,5 @@
+import { computeRecipe } from '../domain/nutrition'
+import { addCustomFood, deleteCustomFood, updateCustomFood } from './customFoods'
 import { db } from './db'
 import {
   deleteRecipe,
@@ -96,4 +98,27 @@ it('does not recreate a deleted recipe on update or duplicate', async () => {
 it('creates a new recipe when id is explicitly undefined', async () => {
   const id = await saveRecipe(db, { ...input, id: undefined })
   expect(await getRecipe(db, id)).toMatchObject({ id, name: input.name })
+})
+
+it.each([{ kcal: NaN }, { protein: Infinity }, { fat: -1 }])(
+  'rejects an ingredient whose food value is invalid: %o',
+  async (bad) => {
+    const food = { ...chicken, ...bad }
+    await expect(saveRecipe(db, { ...input, ingredients: [{ food, amount: 0 }] })).rejects.toThrow()
+    expect(await db.recipes.count()).toBe(0)
+  },
+)
+
+it('keeps the copied ingredient values when the custom food is edited or deleted', async () => {
+  const bar = { name: 'プロテインバー', unit: 'piece' as const, kcal: 200, protein: 15, fat: 8, carbs: 18 }
+  const foodId = await addCustomFood(db, bar)
+  const id = await saveRecipe(db, {
+    ...input,
+    ingredients: [{ food: { ...bar, key: `custom:${foodId}` }, amount: 0.5 }],
+  })
+  await updateCustomFood(db, foodId, { kcal: 999 })
+  await deleteCustomFood(db, foodId)
+  const recipe = (await getRecipe(db, id))!
+  expect(recipe.ingredients[0].food.kcal).toBe(200)
+  expect(computeRecipe(recipe.ingredients, recipe.servings).total.kcal).toBe(100)
 })

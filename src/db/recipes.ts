@@ -1,4 +1,5 @@
 import { computeRecipe } from '../domain/nutrition'
+import { assertValidFood } from './assertFood'
 import type { PfcDb } from './db'
 import type { Recipe } from './types'
 
@@ -12,7 +13,8 @@ async function requireRecipe(db: PfcDb, id: number): Promise<Recipe> {
 
 /** id が無ければ新規、有れば更新する。 */
 export async function saveRecipe(db: PfcDb, input: RecipeInput): Promise<number> {
-  // 何人前と材料の量が計算できない値なら、ここで例外になる
+  // 何人前・材料の量・食品の栄養値が計算できない値なら、ここで例外になる
+  input.ingredients.forEach(({ food }) => assertValidFood(food))
   computeRecipe(input.ingredients, input.servings)
   return db.transaction('rw', db.recipes, async () => {
     const now = Date.now()

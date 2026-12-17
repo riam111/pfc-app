@@ -1,5 +1,6 @@
 import { computeIngredientNutrition, computeRecipe } from '../domain/nutrition'
 import type { FoodRef, Nutrition } from '../domain/types'
+import { assertValidFood } from './assertFood'
 import type { PfcDb } from './db'
 import type { DiaryEntry, Recipe } from './types'
 
@@ -42,6 +43,7 @@ export async function addFoodEntry(
   amount: number,
 ): Promise<number> {
   assertPositive(amount, '量')
+  assertValidFood(food)
   return db.diary.add({
     date,
     label: food.name,

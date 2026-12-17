@@ -74,3 +74,11 @@ it.each([0, -1, NaN, Infinity])('rejects servings/amount %s and saves nothing', 
   await expect(addFoodEntry(db, chicken, date, bad)).rejects.toThrow()
   expect(await db.diary.count()).toBe(0)
 })
+
+it.each([{ kcal: NaN }, { carbs: Infinity }, { protein: -1 }])(
+  'rejects a food whose value is invalid and saves nothing: %o',
+  async (bad) => {
+    await expect(addFoodEntry(db, { ...chicken, ...bad }, date, 100)).rejects.toThrow()
+    expect(await db.diary.count()).toBe(0)
+  },
+)
