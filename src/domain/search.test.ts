@@ -14,6 +14,17 @@ it.each(['とりむね', '鶏むね', '鶏 むね', 'トリムネ'])('finds 若�
   expect(searchFoods(q, candidates).slice(0, 10).some(isTarget)).toBe(true)
 })
 
+it.each([
+  ['鶏肉', 'にわとり'],
+  ['鳥むね', 'にわとり'],
+  ['豚肉', 'ぶた'],
+])('finds meat by the everyday word %s', (q, name) => {
+  // 成分表の分類は「鳥肉類」「畜肉類」なので、別名がないと何も出ない
+  const hits = searchFoods(q, candidates)
+  expect(hits.length).toBeGreaterThan(0)
+  expect(hits.every((h) => h.name.includes(name))).toBe(true)
+})
+
 it('returns nothing for an empty query', () => {
   expect(searchFoods('', candidates)).toEqual([])
   expect(searchFoods('   ', candidates)).toEqual([])
