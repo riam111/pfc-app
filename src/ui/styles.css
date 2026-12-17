@@ -140,3 +140,5 @@ label.field > input, label.field > select, label.field > textarea { margin-top: 
 }
 .tab svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .tab.active { color: var(--ai); font-weight: 700; }
+
+.category { color: var(--muted); font-size: 0.75rem; }
