@@ -42,3 +42,13 @@ it('rejects invalid values on update and keeps the old ones', async () => {
   await expect(updateCustomFood(db, id, { kcal: -5 })).rejects.toThrow()
   expect((await listCustomFoods(db))[0].kcal).toBe(400)
 })
+
+it('removes the deleted food from recently used foods', async () => {
+  const id = await addCustomFood(db, input)
+  await db.recentFoods.bulkPut([
+    { key: `custom:${id}`, usedAt: 2 },
+    { key: 'mext:11220', usedAt: 1 },
+  ])
+  await deleteCustomFood(db, id)
+  expect((await db.recentFoods.toArray()).map((r) => r.key)).toEqual(['mext:11220'])
+})

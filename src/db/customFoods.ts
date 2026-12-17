@@ -31,8 +31,12 @@ export async function updateCustomFood(
   await db.customFoods.update(id, patch)
 }
 
+/** 最近使った食材からも外す（消えた食材が「最近使った」の枠を占めないように）。 */
 export async function deleteCustomFood(db: PfcDb, id: number): Promise<void> {
-  await db.customFoods.delete(id)
+  await db.transaction('rw', db.customFoods, db.recentFoods, async () => {
+    await db.customFoods.delete(id)
+    await db.recentFoods.delete(`custom:${id}`)
+  })
 }
 
 export async function listCustomFoods(db: PfcDb): Promise<CustomFood[]> {
