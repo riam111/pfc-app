@@ -44,8 +44,8 @@ export function normalizeForSearch(text: string): string {
     .toLowerCase()
 }
 
-// 成分表の食品名の前置き「＜鳥肉類＞　」「（たまねぎ類）　」。全角スペースが続くものだけを前置きとみなす
-const PREFIX = /^(?:[＜（][^＞）]*[＞）]　)+/
+// 成分表の食品名の前置き（＜鳥肉類＞ や（たまねぎ類））。直後に全角スペースがあるものだけを前置きとみなす
+const PREFIX = /^(?:[＜（][^＞）]*[＞）]\u3000)+/
 
 /** 画面に出すために、前置きの分類と本体の名前に分ける。 */
 export function splitFoodName(full: string): { category: string; name: string } {

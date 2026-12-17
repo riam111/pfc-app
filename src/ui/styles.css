@@ -142,3 +142,10 @@ label.field > input, label.field > select, label.field > textarea { margin-top: 
 .tab.active { color: var(--ai); font-weight: 700; }
 
 .category { color: var(--muted); font-size: 0.75rem; }
+
+.panel { background: var(--surface); border-radius: 14px; padding: 4px 14px 12px; margin: 12px 0; }
+.facts { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; margin: 8px 0; font-variant-numeric: tabular-nums; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; text-align: right; font-weight: 700; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; align-items: end; }
+form .actions { margin-top: 8px; }

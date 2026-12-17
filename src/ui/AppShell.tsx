@@ -1,4 +1,5 @@
 import { HashRouter, Navigate, NavLink, Route, Routes } from 'react-router-dom'
+import FoodsPage from './FoodsPage'
 import './styles.css'
 
 const TABS = [
@@ -16,7 +17,7 @@ export default function AppShell() {
       <main className="page">
         <Routes>
           <Route path="/" element={<Navigate to="/diary" replace />} />
-          <Route path="/foods" element={placeholder('材料')} />
+          <Route path="/foods" element={<FoodsPage />} />
           <Route path="/recipes" element={placeholder('レシピ')} />
           <Route path="/recipes/new" element={placeholder('新しいレシピ')} />
           <Route path="/recipes/:id" element={placeholder('レシピ')} />
