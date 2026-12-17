@@ -183,3 +183,10 @@ form .actions { margin-top: 8px; }
 .datebar > button { min-width: 56px; font-size: 1.5rem; }
 .datebar + .hint { text-align: center; margin: 4px 0 0; }
 button.quiet.danger { border-color: transparent; }
+
+.category { white-space: nowrap; }
+/* 狭い画面では、材料名を1行目いっぱいに使い、量の欄は下の行に送る */
+@media (max-width: 360px) {
+  .list > li.ingredient { flex-wrap: wrap; justify-content: flex-end; padding-bottom: 8px; }
+  .ingredient .item { flex-basis: 100%; }
+}
