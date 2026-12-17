@@ -92,3 +92,8 @@ it('does not recreate a deleted recipe on update or duplicate', async () => {
   await expect(duplicateRecipe(db, 999)).rejects.toThrow()
   expect(await db.recipes.count()).toBe(0)
 })
+
+it('creates a new recipe when id is explicitly undefined', async () => {
+  const id = await saveRecipe(db, { ...input, id: undefined })
+  expect(await getRecipe(db, id)).toMatchObject({ id, name: input.name })
+})
