@@ -59,7 +59,7 @@ export default function CustomFoodForm({ initial, onSaved, onCancel }: Props) {
   }
 
   return (
-    <form onSubmit={(e) => void submit(e)}>
+    <form aria-label="自作食材" onSubmit={(e) => void submit(e)}>
       <label className="field">
         名前
         <input value={name} onChange={(e) => setName(e.target.value)} />
