@@ -1,4 +1,5 @@
 import type { CustomFood, DiaryEntry, Recipe } from '../db/types'
+import type { FoodRef } from '../domain/types'
 
 // バックアップの中身の型確認。アプリが保存できる値は必ず通るようにする。
 
@@ -15,12 +16,10 @@ const isOptionalId = (v: unknown) => v === undefined || (Number.isInteger(v) && 
 const hasNutrition = (v: unknown): v is Obj =>
   isObject(v) && isNumber(v.kcal) && isNumber(v.protein) && isNumber(v.fat) && isNumber(v.carbs)
 
-const isIngredient = (v: unknown) =>
-  isObject(v) &&
-  isNonNegative(v.amount) &&
-  hasNutrition(v.food) &&
-  isString(v.food.name) &&
-  isUnit(v.food.unit)
+/** 材料の食品（FoodRef）として使える形か。 */
+export const isFoodRef = (v: unknown): v is FoodRef => hasNutrition(v) && isString(v.name) && isUnit(v.unit)
+
+const isIngredient = (v: unknown) => isObject(v) && isNonNegative(v.amount) && isFoodRef(v.food)
 
 export const isCustomFood = (v: unknown): v is CustomFood =>
   hasNutrition(v) &&

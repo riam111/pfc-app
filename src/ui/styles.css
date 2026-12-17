@@ -1,0 +1,196 @@
+/* 色: 三色食品群にならった P=紅 / F=山吹 / C=若竹、操作は藍 */
+:root {
+  --ground: #edf1f0;
+  --surface: #ffffff;
+  --ink: #21302e;
+  --muted: #5b6b68;
+  --line: #d3dcda;
+  --ai: #1f4e79;
+  --protein: #c2413b;
+  --fat: #d99a1e;
+  --carbs: #3e8e6a;
+  --danger: #a82f2a;
+  --tab-h: calc(64px + env(safe-area-inset-bottom));
+  color-scheme: light;
+  font-family: system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI', sans-serif;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--ground);
+  -webkit-text-size-adjust: 100%;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.page {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 12px 16px calc(var(--tab-h) + 24px);
+}
+h1, h2, h3 {
+  font-family: 'Hiragino Maru Gothic ProN', system-ui, 'Noto Sans JP', sans-serif;
+  line-height: 1.35;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+h1 { font-size: 1.375rem; margin: 4px 0 12px; }
+h2 { font-size: 1.0625rem; margin: 20px 0 8px; }
+p { margin: 8px 0; }
+
+/* 入力とボタン: 指で押せる高さにする。16px 未満だと iOS が拡大するので 16px 以上 */
+input, select, textarea, button, .button {
+  font: inherit;
+  font-size: 1rem;
+  color: inherit;
+  min-height: 48px;
+  border-radius: 10px;
+}
+input, select, textarea {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #aebbb8;
+  background: var(--surface);
+}
+textarea { min-height: 112px; resize: vertical; }
+button, .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  border: 1px solid var(--ai);
+  background: var(--surface);
+  color: var(--ai);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+button.primary, .button.primary { background: var(--ai); color: #fff; }
+button.danger { border-color: var(--danger); color: var(--danger); }
+button.quiet { border-color: transparent; background: transparent; }
+button:disabled { opacity: 0.4; cursor: default; }
+:focus-visible { outline: 3px solid var(--fat); outline-offset: 2px; }
+label.field { display: block; margin: 12px 0; font-size: 0.875rem; color: var(--muted); }
+label.field > input, label.field > select, label.field > textarea { margin-top: 4px; color: var(--ink); }
+.error { color: var(--danger); font-weight: 700; }
+.hint { color: var(--muted); font-size: 0.875rem; }
+.row { display: flex; gap: 8px; align-items: center; }
+.row > .grow { flex: 1; min-width: 0; }
+
+/* 親指の届く位置に主な操作を置く */
+.actions {
+  position: sticky;
+  bottom: var(--tab-h);
+  display: flex;
+  gap: 8px;
+  padding: 10px 0;
+  background: var(--ground);
+}
+.actions > * { flex: 1; }
+
+.list { list-style: none; margin: 8px 0; padding: 0; background: var(--surface); border-radius: 14px; }
+.list > li { display: flex; align-items: center; gap: 8px; padding: 4px 8px 4px 14px; }
+.list > li + li { border-top: 1px solid var(--line); }
+.list .item {
+  flex: 1;
+  min-width: 0;
+  min-height: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font-weight: 400;
+  text-align: left;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.item small { color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0 6px;
+  margin-left: 6px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.tabs {
+  position: fixed;
+  inset: auto 0 0 0;
+  display: flex;
+  height: var(--tab-h);
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+.tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-decoration: none;
+}
+.tab svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tab.active { color: var(--ai); font-weight: 700; }
+
+.category { color: var(--muted); font-size: 0.75rem; }
+
+.panel { background: var(--surface); border-radius: 14px; padding: 4px 14px 12px; margin: 12px 0; }
+.facts { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; margin: 8px 0; font-variant-numeric: tabular-nums; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; text-align: right; font-weight: 700; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; align-items: end; }
+form .actions { margin-top: 8px; }
+
+.row > .short { width: 6rem; }
+.wide { width: 100%; margin: 4px 0; }
+.ingredient .amount { width: 5.25rem; text-align: right; }
+.ingredient .unit { width: 1.2rem; color: var(--muted); }
+.ingredient .remove { min-width: 40px; padding: 0; color: var(--muted); }
+
+/* 栄養のまとめ。三色の帯がこのアプリの目印 */
+.summary { margin: 16px 0; font-variant-numeric: tabular-nums; }
+.summary h2 { margin: 0; font-size: 0.9375rem; color: var(--muted); }
+.kcal { margin: 0; color: var(--muted); }
+.kcal strong { font-size: 2.75rem; line-height: 1.15; color: var(--ink); }
+.pfcbar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--line); }
+.pfcbar .protein { background: var(--protein); }
+.pfcbar .fat { background: var(--fat); }
+.pfcbar .carbs { background: var(--carbs); }
+.macros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0 0; }
+.macros dt { font-size: 0.75rem; color: var(--muted); }
+.macros dt::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 4px; border-radius: 2px; }
+.macros .protein dt::before { background: var(--protein); }
+.macros .fat dt::before { background: var(--fat); }
+.macros .carbs dt::before { background: var(--carbs); }
+.macros dd { margin: 0; display: flex; flex-direction: column; }
+.macros dd strong { font-size: 1.25rem; }
+.macros dd span { font-size: 0.8125rem; color: var(--muted); }
+
+.toggle { min-width: 48px; padding: 0; border-color: #aebbb8; color: #aebbb8; font-size: 1.5rem; }
+.toggle[aria-pressed='true'] { border-color: var(--fat); color: var(--fat); }
+.star { color: var(--fat); padding-right: 8px; }
+.memo { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.datebar > button { min-width: 56px; font-size: 1.5rem; }
+.datebar + .hint { text-align: center; margin: 4px 0 0; }
+button.quiet.danger { border-color: transparent; }
+
+.category { white-space: nowrap; }
+/* 狭い画面では、材料名を1行目いっぱいに使い、量の欄は下の行に送る */
+@media (max-width: 360px) {
+  .list > li.ingredient { flex-wrap: wrap; justify-content: flex-end; padding-bottom: 8px; }
+  .ingredient .item { flex-basis: 100%; }
+}
+
+/* 下書きを戻したお知らせ */
+.notice { background: var(--surface); border-radius: 10px; padding: 0 0 0 12px; margin-bottom: 4px; }
+.notice p { margin: 0; font-size: 0.875rem; }
