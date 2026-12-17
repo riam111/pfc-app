@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { Link, MemoryRouter } from 'react-router-dom'
 import { db } from '../db/db'
 import { addCustomFood } from '../db/customFoods'
 import { addFoodEntry } from '../db/diary'
@@ -87,4 +87,26 @@ it.each(['/diary', '/diary?date=abc'])('shows today for %s', (path) => {
   vi.setSystemTime(new Date(2026, 11, 17, 0, 30))
   open(path)
   expect(date()).toHaveValue('2026-12-17')
+})
+
+it('shows which day is being recorded, and the 記録 tab closes the panel instead of changing the day', async () => {
+  render(
+    <MemoryRouter initialEntries={['/diary?date=2026-12-10']}>
+      <Link to="/diary">記録タブ</Link>
+      <DiaryPage />
+    </MemoryRouter>,
+  )
+  await userEvent.click(screen.getByRole('button', { name: '食材から追加' }))
+  expect(screen.getByText('12月10日（木）に記録します')).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('link', { name: '記録タブ' }))
+  expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: '食材から追加' })).toBeInTheDocument()
+})
+
+it('does not open the keyboard over the buttons when servings are already filled in', async () => {
+  await saveRecipe(db, { name: '味噌汁', servings: 1, memo: '', favorite: false, ingredients: [] })
+  open()
+  await userEvent.click(screen.getByRole('button', { name: 'レシピから追加' }))
+  await userEvent.click(await screen.findByRole('button', { name: /味噌汁/ }))
+  expect(screen.getByRole('textbox', { name: '何人前食べた' })).not.toHaveFocus()
 })

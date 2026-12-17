@@ -48,7 +48,7 @@ function AmountForm(props: {
     >
       <label className="field">
         {props.label}
-        <input inputMode="decimal" autoFocus value={text} onChange={(e) => setText(e.target.value)} />
+        <input inputMode="decimal" autoFocus={props.initial === ''} value={text} onChange={(e) => setText(e.target.value)} />
       </label>
       <div className="row">
         {props.presets.map((p) => (

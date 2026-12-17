@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import { db } from '../db/db'
 import { dayTotal, deleteEntry, listEntriesByDate } from '../db/diary'
 import type { DiaryEntry } from '../db/types'
@@ -16,7 +16,11 @@ export default function DiaryPage() {
   const requested = params.get('date') ?? ''
   const date = isDateKey(requested) ? requested : todayKey()
   const [loaded, setLoaded] = useState<{ date: string; entries: DiaryEntry[] }>()
-  const [adding, setAdding] = useState<'recipe' | 'food'>()
+  // 追加の画面は開いた場所に結びつける。下のタブを押すと閉じ、記録先の日が黙って変わらない
+  const locationKey = useLocation().key
+  const [panel, setPanel] = useState<{ kind: 'recipe' | 'food'; key: string }>()
+  const adding = panel?.key === locationKey ? panel.kind : undefined
+  const setAdding = (kind?: 'recipe' | 'food') => setPanel(kind && { kind, key: locationKey })
 
   const load = useCallback(async () => {
     setLoaded({ date, entries: await listEntriesByDate(db, date) })
@@ -35,12 +39,20 @@ export default function DiaryPage() {
     setAdding(undefined)
     void load()
   }
-  if (adding === 'recipe') return <AddRecipe date={date} onDone={done} />
-  if (adding === 'food') return <AddFood date={date} onDone={done} />
+  const [y, m, d] = date.split('-').map(Number)
+  const day = `${m}月${d}日（${WEEKDAYS[new Date(y, m - 1, d).getDay()]}）`
+  if (adding) {
+    const Add = adding === 'recipe' ? AddRecipe : AddFood
+    return (
+      <>
+        <p className="hint">{day}に記録します</p>
+        <Add date={date} onDone={done} />
+      </>
+    )
+  }
 
   const entries = loaded?.date === date ? loaded.entries : undefined
   const go = (next: string) => setParams({ date: next }, { replace: true })
-  const [y, m, d] = date.split('-').map(Number)
 
   async function remove(entry: DiaryEntry) {
     if (!window.confirm(`「${entry.label}」の記録を削除しますか？`)) return
@@ -67,7 +79,8 @@ export default function DiaryPage() {
         </button>
       </div>
       <p className="hint">
-        {m}月{d}日（{WEEKDAYS[new Date(y, m - 1, d).getDay()]}）{date === todayKey() && ' 今日'}
+        {day}
+        {date === todayKey() && ' 今日'}
       </p>
 
       {entries && (
