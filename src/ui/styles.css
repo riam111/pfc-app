@@ -179,3 +179,7 @@ form .actions { margin-top: 8px; }
 .toggle[aria-pressed='true'] { border-color: var(--fat); color: var(--fat); }
 .star { color: var(--fat); padding-right: 8px; }
 .memo { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.datebar > button { min-width: 56px; font-size: 1.5rem; }
+.datebar + .hint { text-align: center; margin: 4px 0 0; }
+button.quiet.danger { border-color: transparent; }
