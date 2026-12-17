@@ -4,6 +4,7 @@ import FoodsPage from './FoodsPage'
 import RecipeEditor from './RecipeEditor'
 import RecipeDetail from './RecipeDetail'
 import RecipeList from './RecipeList'
+import SettingsPage from './SettingsPage'
 import './styles.css'
 
 const TABS = [
@@ -12,8 +13,6 @@ const TABS = [
   { to: '/diary', label: '記録', icon: 'M5 6h14v14H5ZM5 10h14M9 4v4m6-4v4' },
   { to: '/settings', label: '設定', icon: 'M4 8h10m4 0h2M4 16h2m4 0h10M16 6v4M8 14v4' },
 ]
-
-const placeholder = (title: string) => <h1>{title}</h1>
 
 export default function AppShell() {
   return (
@@ -27,7 +26,7 @@ export default function AppShell() {
           <Route path="/recipes/:id" element={<RecipeDetail />} />
           <Route path="/recipes/:id/edit" element={<RecipeEditor />} />
           <Route path="/diary" element={<DiaryPage />} />
-          <Route path="/settings" element={placeholder('設定')} />
+          <Route path="/settings" element={<SettingsPage />} />
           <Route path="*" element={<Navigate to="/diary" replace />} />
         </Routes>
       </main>
