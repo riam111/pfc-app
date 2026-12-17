@@ -1,6 +1,8 @@
 import { HashRouter, Navigate, NavLink, Route, Routes } from 'react-router-dom'
 import FoodsPage from './FoodsPage'
 import RecipeEditor from './RecipeEditor'
+import RecipeDetail from './RecipeDetail'
+import RecipeList from './RecipeList'
 import './styles.css'
 
 const TABS = [
@@ -19,9 +21,9 @@ export default function AppShell() {
         <Routes>
           <Route path="/" element={<Navigate to="/diary" replace />} />
           <Route path="/foods" element={<FoodsPage />} />
-          <Route path="/recipes" element={placeholder('レシピ')} />
+          <Route path="/recipes" element={<RecipeList />} />
           <Route path="/recipes/new" element={<RecipeEditor />} />
-          <Route path="/recipes/:id" element={placeholder('レシピ')} />
+          <Route path="/recipes/:id" element={<RecipeDetail />} />
           <Route path="/recipes/:id/edit" element={<RecipeEditor />} />
           <Route path="/diary" element={placeholder('記録')} />
           <Route path="/settings" element={placeholder('設定')} />
