@@ -63,3 +63,13 @@ it('computes PFC energy ratio (P*4, F*9, C*4) that sums to 100', () => {
 it('rounds kcal to integer and PFC to one decimal only for display', () => {
   expect(roundForDisplay({ kcal: 216.4, protein: 44.56, fat: 3.04, carbs: 0.01 })).toEqual({ kcal: 216, protein: 44.6, fat: 3.0, carbs: 0.0 })
 })
+
+it('rounds half up even when floating-point error lands just below .5', () => {
+  // 0.7 g × 150 g / 100 = 1.05 だが、浮動小数では 1.0499999999999998 になる
+  const food = { name: 'テスト', kcal: 15, protein: 0.7, fat: 0.3, carbs: 0.7, unit: 'g' as const }
+  expect(roundForDisplay(computeIngredientNutrition({ food, amount: 150 }))).toMatchObject({ protein: 1.1, carbs: 1.1 })
+  // 0.3 × 450 / 100 = 1.35（浮動小数では 1.3499999999999999）
+  expect(roundForDisplay(computeIngredientNutrition({ food, amount: 450 }))).toMatchObject({ fat: 1.4 })
+  // 15 kcal × 410 g / 100 = 61.5（浮動小数では 61.49999999999999）
+  expect(roundForDisplay(computeIngredientNutrition({ food, amount: 410 })).kcal).toBe(62)
+})

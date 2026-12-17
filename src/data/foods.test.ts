@@ -19,3 +19,9 @@ it('contains the chicken breast used in the spec example with the traditional-co
   // 組成ベースの列なら たんぱく質 19.2 / 脂質 1.6 になるので、列の取り違えはここで落ちる。
   expect(hit).toMatchObject({ id: '11220', kcal: 105, protein: 23.3, fat: 1.9, carbs: 0.1 })
 })
+
+it('flags the only food whose four values include "-" as noData', () => {
+  // 本表で4項目に「-」があるのは 09059 だけ（たんぱく質・脂質が「-」）
+  expect(foods.filter((f) => f.noData).map((f) => f.id)).toEqual(['09059'])
+  expect(foods.find((f) => f.id === '09059')).toMatchObject({ protein: 0, fat: 0, noData: true })
+})

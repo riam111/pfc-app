@@ -56,12 +56,14 @@ export function pfcRatio(n: Nutrition): { protein: number; fat: number; carbs: n
   }
 }
 
-const toOneDecimal = (value: number) => Math.round(value * 10) / 10
+// 1.05 が 1.0499999999999998 になるような浮動小数の誤差を、有効数字12桁で落としてから四捨五入する
+const roundHalfUp = (value: number) => Math.round(Number(value.toPrecision(12)))
+const toOneDecimal = (value: number) => roundHalfUp(value * 10) / 10
 
 /** 表示用の丸め（kcalは整数、PFCは小数1桁）。保存値や計算には使わない。 */
 export function roundForDisplay(n: Nutrition): Nutrition {
   return {
-    kcal: Math.round(n.kcal),
+    kcal: roundHalfUp(n.kcal),
     protein: toOneDecimal(n.protein),
     fat: toOneDecimal(n.fat),
     carbs: toOneDecimal(n.carbs),
